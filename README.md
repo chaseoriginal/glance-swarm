@@ -15,7 +15,7 @@ the service link directory.
 | Auto-update poll | every 15m |
 | Node | `ore-dock-110-1` (pinned) |
 | Port | 8084, published in host mode |
-| Image | `glanceapp/glance:v0.8.7` (pinned) |
+| Image | `glanceapp/glance:v0.8.8` (pinned) |
 
 ## What it is
 
@@ -165,3 +165,78 @@ docker exec <container> wget -qO- https://radarr.echoinggreen.net/ >/dev/null &&
 
 Every proxied monitor returning `403` means the container's egress address
 is missing from NPM's access list, not that the service is down.
+
+## The `403`-across-many-tiles failure mode
+
+On 2026-12-03, 27 of the 37 monitor tiles read `403 Forbidden` at once.
+The cause was NOT a service outage and NOT a Glance fault:
+
+- Glance's container reaches NPM over the **same node's own published
+  port 443**. That path hairpins, so nginx records the source as the
+  docker bridge gateway of the network the destination container sits on.
+- NPM's `Private Site Access` access list (id 1, shared by 79 vhosts)
+  allowed `172.17.0.1/32` - the docker0 gateway, correct back when NPM
+  ran as a bare `docker run`.
+- NPM was later migrated to a git-backed compose stack with its own
+  bridge, `local-npm_default` on `172.18.1.0/24`, gateway `172.18.1.1`.
+  **The hairpin address moved; the allow list did not.**
+
+The tell is a clean 1:1 split: every failing tile was a vhost with
+`access_list_id=1`, every passing tile had `access_list_id=0`. A uniform
+403 across many tiles is an access-control verdict, not an outage verdict.
+
+**The allow list must carry the CURRENT hairpin gateway.** Whenever NPM's
+networking changes, that entry goes stale and every proxied tile fails at
+once. Re-check it whenever NPM is redeployed:
+
+```bash
+# what address does nginx actually see from the dashboard container?
+docker exec local-npm sh -c 'grep -aho "Client 172\\.[0-9.]*" \
+  /data/logs/proxy-host-*_access.log | sort | uniq -c | sort -rn | head'
+
+# what does the allow list currently permit?
+docker exec local-npm python3 -c "
+import sqlite3
+c = sqlite3.connect('/data/database.sqlite')
+for r in c.execute('select id,address,directive from access_list_client order by id'):
+    print(r)
+"
+```
+
+To add the missing address, use NPM's own API - **not** a direct DB
+write, because the generated `.conf` files are what nginx actually reads:
+
+```bash
+# GET-then-mutate; `directive` is REQUIRED on every client or the
+# backend CRASHES and leaves the list half-written
+PUT /api/nginx/access-lists/1
+{"name":"Private Site Access","satisfy_any":true,"pass_auth":false,
+ "clients":[{"address":"172.18.1.1/32","directive":"allow"}, ...]}
+```
+
+Then verify all three layers: the DB row, the generated
+`/data/nginx/proxy_host/*.conf` (`grep 172.18.1.1`), and the behaviour
+(re-fetch the page content endpoint).
+
+## A tile that reads "Timed Out" is a different fault from `403`
+
+`403 Forbidden` and `Timed Out` are NOT the same problem and must not be
+bucketed together. A missing status code entirely means the probe timed
+out.
+
+Calibre-Web read `Timed Out` even after the ACL fix. The service was
+healthy - it has no library configured yet, so `/` redirects to
+`/admin/dbconfig` and then to `/login`. That 3-hop chain IS the healthy
+answer, but Glance's Go HTTP client aborts mid-chain: NPM's access log
+shows a **499**, which means the CLIENT closed the connection, not that
+the upstream failed. The fix was to point `check-url` at a path that
+answers 200 on the first hop:
+
+```yaml
+- title: Calibre-Web
+  url: https://calibre-web.echoinggreen.net
+  check-url: https://calibre-web.echoinggreen.net/login
+```
+
+The click-through `url` is unchanged. Use `check-url` for any service
+whose root redirects into a login page.
