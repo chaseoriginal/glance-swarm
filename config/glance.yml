@@ -111,6 +111,13 @@ pages:
                 sites:
                   - title: Calibre-Web
                     url: https://calibre-web.echoinggreen.net
+                    # The root path redirects / -> /admin/dbconfig -> /login
+                    # because no library is configured yet. That 3-hop chain
+                    # is the HEALTHY answer, but Glance's Go HTTP client
+                    # aborts mid-chain (nginx logs 499, client closed), so the
+                    # tile reads "Timed Out". /login answers 200 on the first
+                    # hop, so probe that instead of the redirect chain.
+                    check-url: https://calibre-web.echoinggreen.net/login
                     icon: di:calibre-web
                   - title: Readarr
                     url: https://readarr.echoinggreen.net
