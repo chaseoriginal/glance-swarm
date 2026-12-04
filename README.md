@@ -218,6 +218,47 @@ Then verify all three layers: the DB row, the generated
 `/data/nginx/proxy_host/*.conf` (`grep 172.18.1.1`), and the behaviour
 (re-fetch the page content endpoint).
 
+### The root cause is fixed - the subnet is pinned
+
+The ACL entry above is the fix for the symptom. The **cause** was that
+the hairpin gateway address was an accident of Docker's network pool, so
+it could move again on any redeploy. That is now pinned in NPM's compose
+file (`chaseoriginal/local-npm`):
+
+```yaml
+networks:
+  default:
+    ipam:
+      driver: default
+      config:
+        - subnet: 172.18.1.0/24
+```
+
+The gateway is therefore deterministically `172.18.1.1` - the address the
+allow list already permits - and cannot silently change again.
+
+**Adding the ipam block makes Docker recreate the network on the next
+deploy. That is expected.** It comes back with the SAME subnet and
+gateway, so the allow list stays valid. Verified on 2026-12-03: the
+network was recreated, the gateway held at `172.18.1.1`, `nginx -t`
+passed, and these tiles re-verified 37/37 green.
+
+### Drift is now watched automatically
+
+`~/.hermes/scripts/npm_acl_watchdog.py` compares the live gateway against
+the allow list every 30 minutes (cron job "NPM ACL / hairpin gateway
+watchdog") and reports only on divergence - silent when healthy. The
+audit helper in the `nginx-proxy-manager` skill does the same check on
+demand:
+
+```bash
+npm_acl_audit.py --host ore-dock-110-1
+```
+
+This class of failure is silent by nature: the proxy keeps serving every
+vhost correctly, and the only symptom is some other application's tiles
+turning red.
+
 ## A tile that reads "Timed Out" is a different fault from `403`
 
 `403 Forbidden` and `Timed Out` are NOT the same problem and must not be
