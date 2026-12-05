@@ -27,6 +27,27 @@ Glance renders `config/glance.yml` into two pages:
   versions.
 - **Links** - the fleet service directory, split across two columns.
 
+**The Links page mirrors the local Nginx Proxy Manager.** Every hostname
+the local NPM serves has a bookmark there, so the dashboard's link list and
+the proxy's vhost list stay in step. Reconciled 2026-12-05 against the
+`proxy_host` table on `ore-dock-110-1`: **102 rows, 104 hostnames** (two
+rows carry an apex + `www` pair), of which 2 rows are soft-deleted and
+excluded. All 104 have a matching bookmark, plus the two Atlassian links
+(`collc.atlassian.net`), which are not NPM-served.
+
+**A name whose upstream does not answer is still bookmarked, with a
+description saying so.** The upstream is checked from a client VLAN in
+`10.77.0.0/16` before the description is written, so the list stays honest
+instead of quietly dropping a vhost. At the 2026-12-05 reconciliation these
+were `del-hole2`, `del-ph1`, `core10g`, `wvpn`, `ovpn`, `rdconsole`, the
+`chase4.us` / `chaseoriginal.com` / `echoinggreen.net` / `echoinggreen.info`
+sites, and `azbackup` and `tns1` (disabled in NPM).
+
+**Re-reconciling after an NPM change** is a read of the `proxy_host` table
+plus a diff against the bookmark URLs in `config/glance.yml`. Join on
+hostname, not on row id - row ids mean nothing across instances, and one
+row can carry two hostnames.
+
 **The `monitor` widget is the only source of fleet-wide status.** Glance has
 no swarm mode: the `docker-containers` widget calls the Docker API
 `/containers/json`, which returns only the containers on the node its socket
