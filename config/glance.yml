@@ -233,6 +233,11 @@ pages:
   # ------------------------------------------------------------------
   # Links. Mirrors the Homepage bookmark set, split across two columns.
   # ------------------------------------------------------------------
+  # Links. Every hostname served by the local Nginx Proxy Manager
+  # has a bookmark here, plus the two Atlassian links. Names that
+  # are greyed upstream (upstream offline / disabled in NPM) carry
+  # a description saying so, so the list stays honest.
+  # ------------------------------------------------------------------
   - name: Links
     width: wide
     columns:
@@ -251,6 +256,15 @@ pages:
                   - title: Tautulli
                     url: https://tautulli.echoinggreen.net
                     icon: di:tautulli
+                    description: Tautulli, 110-1:83
+                  - title: Tautulli (L)
+                    url: https://ltriplee-tau.echoinggreen.net
+                    icon: di:tautulli
+                    description: Tautulli, 110-1:8182
+                  - title: Tautulli (W)
+                    url: https://wtriplee-tau.echoinggreen.net
+                    icon: di:tautulli
+                    description: Tautulli, 110-6:82
                   - title: Seerr
                     url: https://requests.echoinggreen.net
                     icon: di:overseerr
@@ -266,6 +280,17 @@ pages:
                   - title: Organizr
                     url: https://home.echoinggreen.net
                     icon: di:organizr.png
+              - title: Plex Fleet
+                links:
+                  - title: Plex (110-40)
+                    url: https://plex.echoinggreen.net
+                    icon: si:plex
+                  - title: Plex LAN (110-40)
+                    url: https://lplex.echoinggreen.net
+                    icon: si:plex
+                  - title: Plex (110-241)
+                    url: https://wplex.echoinggreen.net
+                    icon: si:plex
               - title: Books
                 links:
                   - title: Calibre-Web
@@ -282,9 +307,17 @@ pages:
                   - title: Radarr
                     url: https://radarr.echoinggreen.net
                     icon: si:radarr
+                  - title: Radarr 4K
+                    url: https://radarr4k.echoinggreen.net
+                    icon: si:radarr
+                    description: 4K instance, 110-80
                   - title: Sonarr
                     url: https://sonarr.echoinggreen.net
                     icon: si:sonarr
+                  - title: Sonarr 4K
+                    url: https://sonarr4k.echoinggreen.net
+                    icon: si:sonarr
+                    description: 4K instance, 110-80
                   - title: Prowlarr
                     url: https://prowlarr.echoinggreen.net
                     icon: di:prowlarr
@@ -305,6 +338,7 @@ pages:
                   - title: SABnzbd 4K
                     url: https://sab4k.echoinggreen.net
                     icon: di:sabnzbd
+                    description: 4K instance, 110-80
                   - title: qBittorrent
                     url: https://qbit.echoinggreen.net
                     icon: si:qbittorrent
@@ -320,13 +354,106 @@ pages:
                   - title: Tracearr
                     url: https://tracearr.echoinggreen.net
                     icon: di:tracearr
-
+          - type: bookmarks
+            groups:
+              - title: Apps & Tools
+                links:
+                  - title: Flowchart Maker
+                    url: https://draw.echoinggreen.net
+                    icon: di:diagrams-net
+                  - title: Arr Control Center
+                    url: https://arrcc.echoinggreen.net
+                    icon: di:radarr
+                  - title: Maintainerr
+                    url: https://maintain.echoinggreen.net
+                    icon: di:maintainerr
+                  - title: Scoutarr
+                    url: https://hunt.echoinggreen.net
+                    icon: si:radarr
+                  - title: JellyStat
+                    url: https://jstats.echoinggreen.net
+                    icon: di:jellystat
+                  - title: Dockwatch (cus-dock1)
+                    url: https://cus-dock1watch.echoinggreen.net
+                    icon: di:dockwatch.png
+                  - title: RustDesk
+                    url: https://rust.echoinggreen.net
+                    icon: si:rustdesk
+                  - title: RustDesk Console
+                    url: https://rdconsole.echoinggreen.net
+                    icon: si:rustdesk
+                    description: upstream offline
+                  - title: Certs Host
+                    url: https://certs.echoinggreen.net
+                    icon: si:windows
+                    description: IIS host
+              - title: Web Sites
+                links:
+                  - title: Chase4
+                    url: https://chase4.us
+                    icon: di:globe
+                    description: upstream offline
+                  - title: Chase4 (www)
+                    url: https://www.chase4.us
+                    icon: di:globe
+                    description: upstream offline
+                  - title: Chase Original
+                    url: https://chaseoriginal.com
+                    icon: di:globe
+                    description: upstream offline
+                  - title: Chase Original (www)
+                    url: https://www.chaseoriginal.com
+                    icon: di:globe
+                    description: upstream offline
+                  - title: Echoinggreen
+                    url: https://echoinggreen.net
+                    icon: di:globe
+                    description: upstream offline
+                  - title: Echoinggreen (www)
+                    url: https://www.echoinggreen.net
+                    icon: di:globe
+                    description: upstream offline
+                  - title: Echoinggreen Info
+                    url: https://echoinggreen.info
+                    icon: di:globe
+                    description: upstream offline
+                  - title: Echoinggreen Info (www)
+                    url: https://www.echoinggreen.info
+                    icon: di:globe
+                    description: upstream offline
       - size: full
         widgets:
           - type: bookmarks
             groups:
-              - title: Management
+              - title: Portainer
                 links:
+                  - title: Portainer 101-1
+                    url: https://port-101-1.echoinggreen.net
+                    icon: si:portainer
+                  - title: Portainer 101-2
+                    url: https://port-101-2.echoinggreen.net
+                    icon: si:portainer
+                  - title: Portainer 101-3
+                    url: https://port-101-3.echoinggreen.net
+                    icon: si:portainer
+                  - title: Portainer 101-10
+                    url: https://port-101-10.echoinggreen.net
+                    icon: si:portainer
+                  - title: Portainer 101-11
+                    url: https://port-101-11.echoinggreen.net
+                    icon: si:portainer
+                  - title: Portainer 102-1
+                    url: https://port-102-1.echoinggreen.net
+                    icon: si:portainer
+                  - title: Portainer 103-1
+                    url: https://port-103-1.echoinggreen.net
+                    icon: si:portainer
+                  - title: Portainer 104-1
+                    url: https://port-104-1.echoinggreen.net
+                    icon: si:portainer
+                  - title: Portainer 104-2
+                    url: https://port-104-2.echoinggreen.net
+                    icon: si:portainer
                   - title: Portainer 110-1
                     url: https://port-110-1.echoinggreen.net
                     icon: si:portainer
@@ -357,6 +484,11 @@ pages:
                   - title: Portainer 110-10
                     url: https://port-110-10.echoinggreen.net
                     icon: si:portainer
+                  - title: Portainer 111-1
+                    url: https://port-111-1.echoinggreen.net
+                    icon: si:portainer
+              - title: Management
+                links:
                   - title: Glance
                     url: https://glance.echoinggreen.net
                     icon: si:glance
@@ -366,14 +498,25 @@ pages:
                   - title: Authentik
                     url: https://auth.echoinggreen.net
                     icon: si:authentik
-                  - title: NGINX Proxy Manager
+                  - title: NGINX Proxy Manager (Azure)
                     url: https://cus-proxy.echoinggreen.net
                     icon: si:nginx
+                    description: Azure instance admin UI
+                  - title: NGINX Proxy Manager (local)
+                    url: https://local-npm.echoinggreen.net
+                    icon: si:nginx
+                    description: Local instance admin UI
+                  - title: Portainer (Azure dock1)
+                    url: https://cus-dock1.echoinggreen.net
+                    icon: si:portainer
+                  - title: Portainer (Azure dock2)
+                    url: https://cus-dock2.echoinggreen.net
+                    icon: si:portainer
                   - title: Confluence
-                    url: https://collc.atlassian.net/wiki/home
+                    url: https://collc.atlassian.net
                     icon: si:confluence
                   - title: Jira
-                    url: https://collc.atlassian.net/jira/projects
+                    url: https://collc.atlassian.net
                     icon: si:jira
                   - title: Remote Access
                     url: https://portal.echoinggreen.net
@@ -386,8 +529,11 @@ pages:
                   - title: Graylog
                     url: https://graylog.echoinggreen.net
                     icon: si:graylog
-                  - title: Azure Uptime Kuma
-                    url: https://status.echoinggreen.net/dashboard
+                  - title: Uptime Kuma (Azure)
+                    url: https://status.echoinggreen.net
+                    icon: si:uptimekuma
+                  - title: Uptime Kuma (local)
+                    url: https://status-local.echoinggreen.net
                     icon: si:uptimekuma
                   - title: Wazuh
                     url: https://sec.echoinggreen.net
@@ -398,6 +544,10 @@ pages:
                   - title: Notifiarr Monitor
                     url: https://notifiarr-w.echoinggreen.net
                     icon: di:notifiarr
+                  - title: Notifiarr (local)
+                    url: https://notifiarr-l.echoinggreen.net
+                    icon: di:notifiarr
+                    description: Local instance, 110-1
               - title: Home
                 links:
                   - title: Home Assistant
@@ -406,25 +556,74 @@ pages:
                   - title: Homebridge
                     url: https://hb.echoinggreen.net
                     icon: si:homebridge
+          - type: bookmarks
+            groups:
               - title: Network
                 links:
                   - title: Dream Machine
                     url: https://udm.echoinggreen.net
                     icon: di:unifi
                   - title: Pi-hole 1
-                    url: https://hole1.echoinggreen.net/admin/
+                    url: https://hole1.echoinggreen.net
                     icon: si:pihole
+                    description: Pi-hole admin
                   - title: Pi-hole 2
-                    url: https://hole2.echoinggreen.net/admin/
+                    url: https://hole2.echoinggreen.net
                     icon: si:pihole
+                    description: Pi-hole admin
                   - title: Pi-hole 3
-                    url: https://hole3.echoinggreen.net/admin/
+                    url: https://hole3.echoinggreen.net
                     icon: si:pihole
-              - title: Virtualization
+                    description: Pi-hole admin
+                  - title: Pi-hole 2 (old)
+                    url: https://del-hole2.echoinggreen.net
+                    icon: si:pihole
+                    description: upstream offline
+                  - title: Pi-hole 1 (old)
+                    url: https://del-ph1.echoinggreen.net
+                    icon: si:pihole
+                    description: upstream offline
+                  - title: OpenVPN
+                    url: https://ovpn.echoinggreen.net
+                    icon: si:openvpn
+                    description: upstream offline
+                  - title: WireGuard VPN
+                    url: https://wvpn.echoinggreen.net
+                    icon: si:wireguard
+                    description: upstream offline
+                  - title: Core 10G
+                    url: https://core10g.echoinggreen.net
+                    icon: di:router
+                    description: upstream offline
+                  - title: iDRAC 1
+                    url: https://idrac-vhost1.echoinggreen.net
+                    icon: si:dell
+                  - title: iDRAC 2
+                    url: https://idrac-vhost2.echoinggreen.net
+                    icon: si:dell
+              - title: Virtualization & Backup
                 links:
                   - title: vCenter
                     url: https://vcenter.echoinggreen.net/ui
                     icon: si:vmware
+                    description: vCenter web UI
                   - title: TrueNAS Scale
                     url: https://storage.echoinggreen.net
                     icon: si:truenas
+                  - title: TrueNAS (tns1)
+                    url: https://tns1.echoinggreen.net
+                    icon: si:truenas
+                    description: disabled in NPM
+                  - title: Veeam ONE
+                    url: https://one.echoinggreen.net
+                    icon: si:veeam
+                  - title: Veeam Azure Backup
+                    url: https://backup.echoinggreen.net
+                    icon: si:veeam
+                  - title: Veeam Azure Backup (cus)
+                    url: https://cus-backup1.echoinggreen.net
+                    icon: si:veeam
+                  - title: Azure Backup
+                    url: https://azbackup.echoinggreen.net
+                    icon: si:microsoft
+                    description: disabled in NPM
