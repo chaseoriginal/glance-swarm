@@ -129,6 +129,12 @@ pages:
                   - title: Radarr
                     url: https://radarr.echoinggreen.net
                     icon: si:radarr
+                  - title: Radarr SP
+                    url: https://radarr-sp.echoinggreen.net
+                    icon: si:radarr
+                  - title: Radarr 4K SP
+                    url: https://radarr4k-sp.echoinggreen.net
+                    icon: si:radarr
                   - title: Sonarr
                     url: https://sonarr.echoinggreen.net
                     icon: si:sonarr
@@ -311,6 +317,14 @@ pages:
                     url: https://radarr4k.echoinggreen.net
                     icon: si:radarr
                     description: 4K instance, 110-80
+                  - title: Radarr SP
+                    url: https://radarr-sp.echoinggreen.net
+                    icon: si:radarr
+                    description: Standard instance for special editions, 110-60
+                  - title: Radarr 4K SP
+                    url: https://radarr4k-sp.echoinggreen.net
+                    icon: si:radarr
+                    description: 4K instance for special editions, 110-60
                   - title: Sonarr
                     url: https://sonarr.echoinggreen.net
                     icon: si:sonarr
