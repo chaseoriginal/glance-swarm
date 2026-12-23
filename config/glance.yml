@@ -304,12 +304,14 @@ pages:
                     url: http://10.77.110.100:8001/
                     icon: di:table
                   - title: OpenVPN-AS
-                    # The ovpn.echoinggreen.net vhost still points at
-                    # 10.77.110.225:943, which is dead; the live admin
-                    # console is 110-10:9443. It presents a self-signed
-                    # certificate, so the check must skip verification.
-                    url: https://10.77.110.100:9443/
-                    allow-insecure: true
+                    # The ovpn.echoinggreen.net vhost was repointed at the live
+                    # console on 2026-12-23 - it had pointed at the dead
+                    # 10.77.110.225:943 and answered 502 for everything.
+                    # NOTE 10.77.110.100:9443 is PORTAINER, not the console -
+                    # the openvpn-as container publishes 8443 -> container 9443.
+                    url: https://ovpn.echoinggreen.net/
+                    check-url: https://ovpn.echoinggreen.net/
+                    alt-status-codes: [302, 403]
                     icon: simple-icons:openvpn
                   - title: MC Plan
                     # Minecraft player analytics for ore-dock-111-1.
@@ -389,6 +391,16 @@ pages:
                   - title: RustDesk
                     url: https://rust.echoinggreen.net/static/index.html
                     icon: si:rustdesk
+
+              - type: monitor
+                title: Games
+                sites:
+                  - title: Minecraft Server
+                    # Geyser signalling - the only HTTP surface the Minecraft
+                    # server exposes besides the Plan dashboard. Answers 200
+                    # with the server JSON (name, version, player count).
+                    url: http://10.77.111.10:19132/v1/join
+                    icon: di:minecraft
 
               - type: monitor
                 title: Virtualization & Backup
@@ -700,9 +712,9 @@ pages:
                     icon: di:table
                     description: No hostname, 110-10:8001
                   - title: OpenVPN-AS
-                    url: https://10.77.110.100:9443/
+                    url: https://ovpn.echoinggreen.net
                     icon: simple-icons:openvpn
-                    description: Live console, 110-10:9443
+                    description: OpenVPN-AS console, 110-10:8443 (vhost fixed 2026-12-23)
                   - title: RustDesk
                     url: https://rust.echoinggreen.net
                     icon: si:rustdesk
@@ -720,18 +732,14 @@ pages:
                     url: https://mcplan.echoinggreen.net
                     icon: di:minecraft
                     description: Player analytics, 111-1:8804
-                  - title: Minecraft Java
-                    url: https://mc.echoinggreen.net
+                  - title: Minecraft Server (Geyser)
+                    url: http://10.77.111.10:19132/v1/join
                     icon: di:minecraft
-                    description: Java Edition, 111-1:25565
-                  - title: Minecraft Bedrock
-                    url: https://mc.echoinggreen.net
-                    icon: di:gamepad-variant
-                    description: Bedrock Edition, 111-1:19132
+                    description: Status JSON - connect mc.echoinggreen.net Java 25565 / Bedrock 19132
                   - title: Minecraft (charlescraft)
                     url: http://10.77.110.100:25565
                     icon: di:minecraft
-                    description: No hostname, 110-10
+                    description: Game port, no web UI - connect 110-10:25565
               - title: Web Sites
                 links:
                   - title: Chase4
@@ -943,7 +951,7 @@ pages:
                   - title: OpenVPN
                     url: https://ovpn.echoinggreen.net
                     icon: simple-icons:openvpn
-                    description: upstream offline - vhost points at dead 110-225
+                    description: OpenVPN-AS console - vhost repointed 2026-12-23
                   - title: WireGuard VPN
                     url: https://wvpn.echoinggreen.net
                     icon: di:shield-check
