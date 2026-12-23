@@ -45,6 +45,15 @@ pages:
   # The monitor widget is the ONLY way to see fleet-wide status from
   # Glance: the docker-containers widget is node-local and its names
   # leak Swarm task IDs.
+  #
+  # MONITOR SEMANTICS (verified against the Glance v0.8.8 docs):
+  #   A tile reads OK only when the check returns HTTP 200. Any other
+  #   code reads as an error. Services that answer 302/303/401 to a
+  #   login page therefore carry `alt-status-codes` so the tile reads
+  #   OK without depending on how many redirects the client follows.
+  #   Glance's Go HTTP client ABORTS mid-chain on long redirect chains
+  #   (nginx logs 499, client closed), so a check-url that resolves on
+  #   the FIRST hop is preferred wherever one exists.
   # ------------------------------------------------------------------
   - name: Fleet
     width: wide
@@ -82,32 +91,86 @@ pages:
                   - title: Plex
                     url: https://myplex.echoinggreen.net/web
                     check-url: https://myplex.echoinggreen.net/web
+                    alt-status-codes: [302, 401]
+                    icon: si:plex
+                  - title: Plex L
+                    url: https://lplex.echoinggreen.net/web
+                    check-url: https://lplex.echoinggreen.net/web
+                    alt-status-codes: [302, 401]
+                    icon: si:plex
+                  - title: Plex W
+                    url: https://wplex.echoinggreen.net/web
+                    check-url: https://wplex.echoinggreen.net/web
+                    alt-status-codes: [302, 401]
+                    icon: si:plex
+                  - title: Plex 110-40
+                    url: https://plex.echoinggreen.net/web
+                    check-url: https://plex.echoinggreen.net/web
+                    alt-status-codes: [302, 401]
                     icon: si:plex
                   - title: Jellyfin
-                    url: https://jelly.echoinggreen.net
+                    url: https://jelly.echoinggreen.net/web/
                     icon: si:jellyfin
                   - title: Tautulli
-                    url: https://tautulli.echoinggreen.net
+                    url: https://tautulli.echoinggreen.net/
+                    alt-status-codes: [303]
                     icon: di:tautulli
+                  - title: Tautulli L
+                    url: https://ltriplee-tau.echoinggreen.net/
+                    alt-status-codes: [303]
+                    icon: di:tautulli
+                  - title: Tautulli W
+                    url: https://wtriplee-tau.echoinggreen.net/
+                    alt-status-codes: [303]
+                    icon: di:tautulli
+                  - title: Navidrome
+                    # media.echoinggreen.net forwards to 10.77.110.60:4533,
+                    # which is the Navidrome container. This tile used to be
+                    # labelled "Subsonic", which pointed at the wrong app.
+                    url: https://media.echoinggreen.net/app/
+                    icon: di:music-circle
+                  - title: Subsonic
+                    # Subsonic runs on 110-5:8443 and has NO hostname of
+                    # its own - it is reached by IP only. The endpoint
+                    # presents a certificate that does not match the IP,
+                    # so the check must skip verification.
+                    url: https://10.77.110.50:8443/login.view
+                    allow-insecure: true
+                    icon: di:music
+                  - title: Airsonic Adv
+                    url: http://10.77.110.60:4040/login
+                    icon: di:music-box
                   - title: Seerr
-                    url: https://requests.echoinggreen.net
+                    url: https://requests.echoinggreen.net/login
                     icon: di:overseerr
                   - title: Nextcloud
-                    url: https://nextcloud.echoinggreen.net
-                    timeout: 10s
+                    # The root path redirects into a SAML round-trip to
+                    # Microsoft, which is a long chain the client aborts.
+                    # status.php answers 200 on the first hop.
+                    url: https://nextcloud.echoinggreen.net/status.php
+                    check-url: https://nextcloud.echoinggreen.net/status.php
                     icon: si:nextcloud
                   - title: Photos
                     url: https://photos.echoinggreen.net
                     icon: si:immich
-                  - title: Subsonic
-                    url: https://media.echoinggreen.net
-                    icon: di:airsonic
                   - title: Organizr
                     url: https://home.echoinggreen.net
                     icon: di:organizr.png
+                  - title: JellyStat
+                    url: https://jstats.echoinggreen.net
+                    icon: di:jellystat
+                  - title: Pre-Roll Plus L
+                    url: https://prpl.echoinggreen.net
+                    icon: si:letterboxd
+                  - title: Pre-Roll Plus W
+                    url: https://prpw.echoinggreen.net
+                    icon: si:letterboxd
+                  - title: Tracearr
+                    url: https://tracearr.echoinggreen.net
+                    icon: di:tracearr
 
               - type: monitor
-                title: Books
+                title: Books & Music
                 sites:
                   - title: Calibre-Web
                     url: https://calibre-web.echoinggreen.net
@@ -119,46 +182,77 @@ pages:
                     # hop, so probe that instead of the redirect chain.
                     check-url: https://calibre-web.echoinggreen.net/login
                     icon: di:calibre-web
+                  - title: Calibre
+                    url: https://calibre.echoinggreen.net
+                    icon: di:calibre
                   - title: Readarr
-                    url: https://readarr.echoinggreen.net
+                    url: https://readarr.echoinggreen.net/login
                     icon: di:readarr
+                  - title: Beets
+                    # No hostname - IP only, on 110-1.
+                    url: http://10.77.110.10:8337/
+                    icon: di:album
+                  - title: LazyLibrarian
+                    # No hostname - IP only, on 110-1.
+                    url: http://10.77.110.10:5299/authors
+                    icon: di:book-open
 
               - type: monitor
                 title: Servarr
                 sites:
                   - title: Radarr
-                    url: https://radarr.echoinggreen.net
+                    url: https://radarr.echoinggreen.net/login
                     icon: si:radarr
                   - title: Radarr SP
-                    url: https://radarr-sp.echoinggreen.net
+                    url: https://radarr-sp.echoinggreen.net/login
                     icon: si:radarr
                   - title: Radarr 4K SP
-                    url: https://radarr4k-sp.echoinggreen.net
+                    url: https://radarr4k-sp.echoinggreen.net/login
+                    icon: si:radarr
+                  - title: Radarr 4K
+                    url: https://radarr4k.echoinggreen.net/login
                     icon: si:radarr
                   - title: Sonarr
-                    url: https://sonarr.echoinggreen.net
+                    url: https://sonarr.echoinggreen.net/login
+                    icon: si:sonarr
+                  - title: Sonarr 4K
+                    url: https://sonarr4k.echoinggreen.net/login
                     icon: si:sonarr
                   - title: Prowlarr
-                    url: https://prowlarr.echoinggreen.net
+                    url: https://prowlarr.echoinggreen.net/login
                     icon: di:prowlarr
                   - title: Bazarr
                     url: https://bazarr.echoinggreen.net
                     icon: di:bazarr
                   - title: Lidarr
-                    url: https://lidarr.echoinggreen.net
-                    icon: di:lidarr
+                    url: https://lidarr.echoinggreen.net/login
+                    icon: si:lidarr
                   - title: TDarr
                     url: https://tdarr.echoinggreen.net
                     icon: di:tdarr
+                  - title: Arr Control Center
+                    url: https://arrcc.echoinggreen.net/login
+                    icon: di:radarr
+                  - title: Scoutarr
+                    url: https://hunt.echoinggreen.net
+                    icon: si:radarr
+                  - title: MPG
+                    # Media Preview Generator, no hostname - 110-5.
+                    url: http://10.77.110.50:8090/login
+                    icon: di:movie
+                  - title: MPG 2
+                    # Media Preview Generator, no hostname - 110-6.
+                    url: http://10.77.110.60:8091/login
+                    icon: di:movie
 
               - type: monitor
                 title: Downloads
                 sites:
                   - title: SABnzbd
-                    url: https://sab.echoinggreen.net
+                    url: https://sab.echoinggreen.net/sabnzbd/login
                     icon: di:sabnzbd
                   - title: SABnzbd 4K
-                    url: https://sab4k.echoinggreen.net
+                    url: https://sab4k.echoinggreen.net/sabnzbd/login
                     icon: di:sabnzbd
                   - title: qBittorrent
                     url: https://qbit.echoinggreen.net
@@ -166,49 +260,98 @@ pages:
                   - title: Pinchflat
                     url: https://pinch.echoinggreen.net
                     icon: di:handbrake
+                  - title: SLSKD
+                    # No hostname - IP only, on 110-6.
+                    url: http://10.77.110.60:5030/
+                    icon: di:download-network
+                  - title: Watchstate
+                    # No hostname - IP only, on 110-4.
+                    url: http://10.77.110.40:8081/
+                    icon: di:eye
 
               - type: monitor
                 title: Infrastructure
                 sites:
-                  - title: Portainer
-                    url: https://port-110-1.echoinggreen.net
-                    icon: si:portainer
-                  - title: Homepage
-                    url: https://dash.echoinggreen.net
-                    check-url: https://dash.echoinggreen.net/api/healthcheck
-                    icon: si:homepage
                   - title: Glance
                     url: https://glance.echoinggreen.net
                     icon: si:glance
+                  - title: Homepage
+                    url: https://dash.echoinggreen.net
+                    icon: si:homepage
                   - title: Authentik
                     url: https://auth.echoinggreen.net
-                    timeout: 10s
+                    alt-status-codes: [302]
                     icon: si:authentik
-                  - title: Tracearr
-                    url: https://tracearr.echoinggreen.net
-                    icon: di:tracearr
                   - title: NGINX Proxy Manager
                     url: https://cus-proxy.echoinggreen.net
                     icon: si:nginx
+                  - title: NGINX Proxy (local)
+                    url: https://local-npm.echoinggreen.net
+                    icon: si:nginx
+                  - title: Maintainerr
+                    url: https://maintain.echoinggreen.net
+                    icon: di:maintainerr
+                  - title: Draw
+                    url: https://draw.echoinggreen.net
+                    icon: di:diagrams-net
+                  - title: Cacti
+                    # No hostname - IP only, on 101-1.
+                    url: http://10.77.101.10:81/cacti/
+                    alt-status-codes: [301, 302]
+                    icon: di:chart-line
+                  - title: phpMyAdmin
+                    # No hostname - IP only, on 110-10.
+                    url: http://10.77.110.100:8001/
+                    icon: di:table
+                  - title: OpenVPN-AS
+                    # The ovpn.echoinggreen.net vhost still points at
+                    # 10.77.110.225:943, which is dead; the live admin
+                    # console is 110-10:9443. It presents a self-signed
+                    # certificate, so the check must skip verification.
+                    url: https://10.77.110.100:9443/
+                    allow-insecure: true
+                    icon: simple-icons:openvpn
+                  - title: MC Plan
+                    # Minecraft player analytics for ore-dock-111-1.
+                    url: https://mcplan.echoinggreen.net/login
+                    icon: di:minecraft
+                  - title: Immich RC
+                    # The release-candidate Immich on 101-11, port 2284.
+                    url: http://10.77.101.110:2284/api/server/ping
+                    icon: si:immich
 
               - type: monitor
                 title: Monitoring
                 sites:
-                  - title: Notifiarr
-                    url: https://notifiarr-w.echoinggreen.net
-                    icon: di:notifiarr
+                  - title: Check MK
+                    url: https://monitor.echoinggreen.net
+                    alt-status-codes: [302]
+                    icon: si:checkmk
                   - title: Graylog
                     url: https://graylog.echoinggreen.net
                     icon: si:graylog
                   - title: Uptime Kuma
-                    url: https://status.echoinggreen.net
+                    url: https://status.echoinggreen.net/dashboard
                     icon: si:uptimekuma
-                  - title: Check MK
-                    url: https://monitor.echoinggreen.net
-                    icon: si:checkmk
+                  - title: Uptime Kuma (local)
+                    url: https://status-local.echoinggreen.net/dashboard
+                    icon: si:uptimekuma
                   - title: Wazuh
-                    url: https://sec.echoinggreen.net
+                    url: https://sec.echoinggreen.net/app/login
                     icon: di:wazuh
+                  - title: Notifiarr
+                    url: https://notifiarr.echoinggreen.net
+                    icon: di:notifiarr
+                  - title: Notifiarr W
+                    url: https://notifiarr-w.echoinggreen.net
+                    icon: di:notifiarr
+                  - title: Notifiarr L
+                    url: https://notifiarr-l.echoinggreen.net
+                    icon: di:notifiarr
+                  - title: cAdvisor
+                    # No hostname - IP only, on 110-7.
+                    url: http://10.77.110.70:8080/containers/
+                    icon: di:monitor-dashboard
 
               - type: monitor
                 title: Home & Network
@@ -222,27 +365,151 @@ pages:
                   - title: Pi-hole 1
                     url: https://hole1.echoinggreen.net/admin/
                     check-url: https://hole1.echoinggreen.net/admin/
+                    alt-status-codes: [302]
                     icon: si:pihole
                   - title: Pi-hole 2
                     url: https://hole2.echoinggreen.net/admin/
                     check-url: https://hole2.echoinggreen.net/admin/
-                    timeout: 10s
+                    alt-status-codes: [302]
                     icon: si:pihole
                   - title: Pi-hole 3
                     url: https://hole3.echoinggreen.net/admin/
                     check-url: https://hole3.echoinggreen.net/admin/
+                    alt-status-codes: [302]
                     icon: si:pihole
                   - title: UniFi
                     url: https://udm.echoinggreen.net
                     icon: di:unifi
+                  - title: Portal (Guacamole)
+                    url: https://portal.echoinggreen.net/guacamole/
+                    icon: si:apacheguacamole
+                  - title: Certs Host
+                    url: https://certs.echoinggreen.net
+                    icon: si:windows
+                  - title: RustDesk
+                    url: https://rust.echoinggreen.net/static/index.html
+                    icon: si:rustdesk
+
+              - type: monitor
+                title: Virtualization & Backup
+                sites:
+                  - title: vCenter
+                    url: https://vcenter.echoinggreen.net
+                    icon: si:vmware
+                  - title: TrueNAS
+                    url: https://storage.echoinggreen.net/ui/
+                    icon: si:truenas
+                  - title: Veeam ONE
+                    url: https://one.echoinggreen.net
+                    icon: si:veeam
+                  - title: Veeam Backup
+                    url: https://backup.echoinggreen.net
+                    icon: si:veeam
+                  - title: Veeam Backup (cus)
+                    url: https://cus-backup1.echoinggreen.net
+                    icon: si:veeam
+                  - title: iDRAC 1
+                    url: https://idrac-vhost1.echoinggreen.net
+                    alt-status-codes: [400, 404]
+                    icon: si:dell
+                  - title: iDRAC 2
+                    url: https://idrac-vhost2.echoinggreen.net
+                    alt-status-codes: [400, 404]
+                    icon: si:dell
+                  - title: Portainer (Azure dock1)
+                    url: https://cus-dock1.echoinggreen.net
+                    icon: si:portainer
+                  - title: Portainer (Azure dock2)
+                    url: https://cus-dock2.echoinggreen.net
+                    icon: si:portainer
+                  - title: Dockwatch (cus-dock1)
+                    url: https://cus-dock1watch.echoinggreen.net
+                    icon: di:dockwatch.png
+                  - title: Pi-hole 1 (Delavan)
+                    url: https://del-hole1.echoinggreen.net/admin/
+                    check-url: https://del-hole1.echoinggreen.net/admin/
+                    alt-status-codes: [302]
+                    icon: si:pihole
+                  - title: Pi-hole 2 (Delavan)
+                    url: https://del-hole2.echoinggreen.net/admin/
+                    check-url: https://del-hole2.echoinggreen.net/admin/
+                    alt-status-codes: [302]
+                    icon: si:pihole
+
+      - size: full
+        widgets:
+          - type: monitor
+            title: Docker Hosts (Portainer)
+            # One tile per Docker host. The Portainer UI is the only
+            # endpoint every Docker host serves, so this is the
+            # fleet-wide host health view. 20 hosts.
+            sites:
+              - title: Portainer 101-1
+                url: https://port-101-1.echoinggreen.net
+                icon: si:portainer
+              - title: Portainer 101-2
+                url: https://port-101-2.echoinggreen.net
+                icon: si:portainer
+              - title: Portainer 101-3
+                url: https://port-101-3.echoinggreen.net
+                icon: si:portainer
+              - title: Portainer 101-10
+                url: https://port-101-10.echoinggreen.net
+                icon: si:portainer
+              - title: Portainer 101-11
+                url: https://port-101-11.echoinggreen.net
+                icon: si:portainer
+              - title: Portainer 102-1
+                url: https://port-102-1.echoinggreen.net
+                icon: si:portainer
+              - title: Portainer 103-1
+                url: https://port-103-1.echoinggreen.net
+                icon: si:portainer
+              - title: Portainer 104-1
+                url: https://port-104-1.echoinggreen.net
+                icon: si:portainer
+              - title: Portainer 104-2
+                url: https://port-104-2.echoinggreen.net
+                icon: si:portainer
+              - title: Portainer 110-1
+                url: https://port-110-1.echoinggreen.net
+                icon: si:portainer
+              - title: Portainer 110-2
+                url: https://port-110-2.echoinggreen.net
+                icon: si:portainer
+              - title: Portainer 110-3
+                url: https://port-110-3.echoinggreen.net
+                icon: si:portainer
+              - title: Portainer 110-4
+                url: https://port-110-4.echoinggreen.net
+                icon: si:portainer
+              - title: Portainer 110-5
+                url: https://port-110-5.echoinggreen.net
+                icon: si:portainer
+              - title: Portainer 110-6
+                url: https://port-110-6.echoinggreen.net
+                icon: si:portainer
+              - title: Portainer 110-7
+                url: https://port-110-7.echoinggreen.net
+                icon: si:portainer
+              - title: Portainer 110-8
+                url: https://port-110-8.echoinggreen.net
+                icon: si:portainer
+              - title: Portainer 110-9
+                url: https://port-110-9.echoinggreen.net
+                icon: si:portainer
+              - title: Portainer 110-10
+                url: https://port-110-10.echoinggreen.net
+                icon: si:portainer
+              - title: Portainer 111-1
+                url: https://port-111-1.echoinggreen.net
+                icon: si:portainer
 
   # ------------------------------------------------------------------
-  # Links. Mirrors the Homepage bookmark set, split across two columns.
-  # ------------------------------------------------------------------
-  # Links. Every hostname served by the local Nginx Proxy Manager
-  # has a bookmark here, plus the two Atlassian links. Names that
-  # are greyed upstream (upstream offline / disabled in NPM) carry
-  # a description saying so, so the list stays honest.
+  # Links. Every hostname served by the local Nginx Proxy Manager has
+  # a bookmark here, plus the services and hosts that have NO hostname
+  # of their own. Names whose upstream does not answer carry a
+  # description saying so, so the list stays honest.
   # ------------------------------------------------------------------
   - name: Links
     width: wide
@@ -255,6 +522,15 @@ pages:
                 links:
                   - title: Plex
                     url: https://myplex.echoinggreen.net/web
+                    icon: si:plex
+                  - title: Plex L (110-40)
+                    url: https://lplex.echoinggreen.net/web
+                    icon: si:plex
+                  - title: Plex W
+                    url: https://wplex.echoinggreen.net/web
+                    icon: si:plex
+                  - title: Plex 110-40
+                    url: https://plex.echoinggreen.net/web
                     icon: si:plex
                   - title: Jellyfin
                     url: https://jelly.echoinggreen.net
@@ -271,6 +547,18 @@ pages:
                     url: https://wtriplee-tau.echoinggreen.net
                     icon: di:tautulli
                     description: Tautulli, 110-6:82
+                  - title: Navidrome
+                    url: https://media.echoinggreen.net
+                    icon: di:music-circle
+                    description: Navidrome, 110-6:4533
+                  - title: Subsonic
+                    url: https://10.77.110.50:8443/login.view
+                    icon: di:music
+                    description: No hostname, 110-5:8443
+                  - title: Airsonic Advanced
+                    url: http://10.77.110.60:4040/login
+                    icon: di:music-box
+                    description: No hostname, 110-6:4040
                   - title: Seerr
                     url: https://requests.echoinggreen.net
                     icon: di:overseerr
@@ -280,24 +568,19 @@ pages:
                   - title: Photos
                     url: https://photos.echoinggreen.net
                     icon: si:immich
-                  - title: Subsonic
-                    url: https://media.echoinggreen.net
-                    icon: di:airsonic
                   - title: Organizr
                     url: https://home.echoinggreen.net
                     icon: di:organizr.png
-              - title: Plex Fleet
-                links:
-                  - title: Plex (110-40)
-                    url: https://plex.echoinggreen.net
-                    icon: si:plex
-                  - title: Plex LAN (110-40)
-                    url: https://lplex.echoinggreen.net
-                    icon: si:plex
-                  - title: Plex (110-241)
-                    url: https://wplex.echoinggreen.net
-                    icon: si:plex
-              - title: Books
+                  - title: JellyStat
+                    url: https://jstats.echoinggreen.net
+                    icon: di:jellystat
+                  - title: Pre-Roll Plus W
+                    url: https://prpw.echoinggreen.net
+                    icon: si:letterboxd
+                  - title: Pre-Roll Plus L
+                    url: https://prpl.echoinggreen.net
+                    icon: si:letterboxd
+              - title: Books & Music
                 links:
                   - title: Calibre-Web
                     url: https://calibre-web.echoinggreen.net
@@ -308,6 +591,14 @@ pages:
                   - title: Readarr
                     url: https://readarr.echoinggreen.net
                     icon: di:readarr
+                  - title: Beets
+                    url: http://10.77.110.10:8337/
+                    icon: di:album
+                    description: No hostname, 110-1:8337
+                  - title: LazyLibrarian
+                    url: http://10.77.110.10:5299/authors
+                    icon: di:book-open
+                    description: No hostname, 110-1:5299
               - title: Servarr
                 links:
                   - title: Radarr
@@ -340,10 +631,24 @@ pages:
                     icon: di:bazarr
                   - title: Lidarr
                     url: https://lidarr.echoinggreen.net
-                    icon: di:lidarr
+                    icon: si:lidarr
                   - title: TDarr
                     url: https://tdarr.echoinggreen.net
                     icon: di:tdarr
+                  - title: Arr Control Center
+                    url: https://arrcc.echoinggreen.net
+                    icon: di:radarr
+                  - title: Scoutarr
+                    url: https://hunt.echoinggreen.net
+                    icon: si:radarr
+                  - title: MPG
+                    url: http://10.77.110.50:8090/login
+                    icon: di:movie
+                    description: Media Preview Generator, no hostname, 110-5
+                  - title: MPG 2
+                    url: http://10.77.110.60:8091/login
+                    icon: di:movie
+                    description: Media Preview Generator, no hostname, 110-6
               - title: Downloads
                 links:
                   - title: SABnzbd
@@ -359,12 +664,14 @@ pages:
                   - title: Pinchflat
                     url: https://pinch.echoinggreen.net
                     icon: di:handbrake
-                  - title: Pre-Roll Plus W
-                    url: https://prpw.echoinggreen.net
-                    icon: si:letterboxd
-                  - title: Pre-Roll Plus L
-                    url: https://prpl.echoinggreen.net
-                    icon: si:letterboxd
+                  - title: SLSKD
+                    url: http://10.77.110.60:5030/
+                    icon: di:download-network
+                    description: No hostname, 110-6:5030
+                  - title: Watchstate
+                    url: http://10.77.110.40:8081/
+                    icon: di:eye
+                    description: No hostname, 110-4:8081
                   - title: Tracearr
                     url: https://tracearr.echoinggreen.net
                     icon: di:tracearr
@@ -375,21 +682,27 @@ pages:
                   - title: Flowchart Maker
                     url: https://draw.echoinggreen.net
                     icon: di:diagrams-net
-                  - title: Arr Control Center
-                    url: https://arrcc.echoinggreen.net
-                    icon: di:radarr
                   - title: Maintainerr
                     url: https://maintain.echoinggreen.net
                     icon: di:maintainerr
-                  - title: Scoutarr
-                    url: https://hunt.echoinggreen.net
-                    icon: si:radarr
-                  - title: JellyStat
+                  - title: JellyStat (Apps)
                     url: https://jstats.echoinggreen.net
                     icon: di:jellystat
                   - title: Dockwatch (cus-dock1)
                     url: https://cus-dock1watch.echoinggreen.net
                     icon: di:dockwatch.png
+                  - title: Cacti
+                    url: http://10.77.101.10:81/cacti/
+                    icon: di:chart-line
+                    description: No hostname, 101-1:81
+                  - title: phpMyAdmin
+                    url: http://10.77.110.100:8001/
+                    icon: di:table
+                    description: No hostname, 110-10:8001
+                  - title: OpenVPN-AS
+                    url: https://10.77.110.100:9443/
+                    icon: simple-icons:openvpn
+                    description: Live console, 110-10:9443
                   - title: RustDesk
                     url: https://rust.echoinggreen.net
                     icon: si:rustdesk
@@ -401,6 +714,24 @@ pages:
                     url: https://certs.echoinggreen.net
                     icon: si:windows
                     description: IIS host
+              - title: Games
+                links:
+                  - title: MC Plan
+                    url: https://mcplan.echoinggreen.net
+                    icon: di:minecraft
+                    description: Player analytics, 111-1:8804
+                  - title: Minecraft Java
+                    url: https://mc.echoinggreen.net
+                    icon: di:minecraft
+                    description: Java Edition, 111-1:25565
+                  - title: Minecraft Bedrock
+                    url: https://mc.echoinggreen.net
+                    icon: di:gamepad-variant
+                    description: Bedrock Edition, 111-1:19132
+                  - title: Minecraft (charlescraft)
+                    url: http://10.77.110.100:25565
+                    icon: di:minecraft
+                    description: No hostname, 110-10
               - title: Web Sites
                 links:
                   - title: Chase4
@@ -562,6 +893,14 @@ pages:
                     url: https://notifiarr-l.echoinggreen.net
                     icon: di:notifiarr
                     description: Local instance, 110-1
+                  - title: Immich RC
+                    url: http://10.77.101.110:2284/api/server/ping
+                    icon: si:immich
+                    description: No hostname, 101-11:2284
+                  - title: cAdvisor
+                    url: http://10.77.110.70:8080/containers/
+                    icon: di:monitor-dashboard
+                    description: No hostname, 110-7:8080
               - title: Home
                 links:
                   - title: Home Assistant
@@ -589,25 +928,29 @@ pages:
                     url: https://hole3.echoinggreen.net
                     icon: si:pihole
                     description: Pi-hole admin
-                  - title: Pi-hole 2 (old)
+                  - title: Pi-hole 1 (Delavan)
+                    url: https://del-hole1.echoinggreen.net
+                    icon: si:pihole
+                    description: Remote site, 10.77.50.5
+                  - title: Pi-hole 2 (Delavan)
                     url: https://del-hole2.echoinggreen.net
                     icon: si:pihole
-                    description: upstream offline
+                    description: Remote site, 10.77.50.4
                   - title: Pi-hole 1 (old)
                     url: https://del-ph1.echoinggreen.net
                     icon: si:pihole
-                    description: upstream offline
+                    description: Remote site alias
                   - title: OpenVPN
                     url: https://ovpn.echoinggreen.net
-                    icon: si:openvpn
-                    description: upstream offline
+                    icon: simple-icons:openvpn
+                    description: upstream offline - vhost points at dead 110-225
                   - title: WireGuard VPN
                     url: https://wvpn.echoinggreen.net
-                    icon: si:wireguard
+                    icon: di:shield-check
                     description: upstream offline
                   - title: Core 10G
                     url: https://core10g.echoinggreen.net
-                    icon: di:router
+                    icon: di:router-wireless
                     description: upstream offline
                   - title: iDRAC 1
                     url: https://idrac-vhost1.echoinggreen.net
@@ -639,5 +982,108 @@ pages:
                     icon: si:veeam
                   - title: Azure Backup
                     url: https://azbackup.echoinggreen.net
-                    icon: si:microsoft
+                    icon: di:microsoft
                     description: disabled in NPM
+              - title: Non-Docker Hosts
+                description: >-
+                  Hosts that run services but are not Docker hosts. They do
+                  not appear in the Portainer list and are invisible to
+                  any Docker-only fleet sweep.
+                links:
+                  - title: Home Assistant (ore-ha1)
+                    url: https://ha.echoinggreen.net
+                    icon: si:homeassistant
+                    description: ore-ha1, 10.77.102.6
+                  - title: UniFi Dream Machine (ore-udm1)
+                    url: https://udm.echoinggreen.net
+                    icon: di:unifi
+                    description: ore-udm1, 10.77.104.1
+                  - title: vCenter (ore-vc1)
+                    url: https://vcenter.echoinggreen.net
+                    icon: si:vmware
+                    description: ore-vc1, 10.77.101.3
+                  - title: TrueNAS Scale (10.77.105.100)
+                    url: https://storage.echoinggreen.net
+                    icon: si:truenas
+                    description: 10.77.105.100
+                  - title: ESXi 1
+                    url: https://idrac-vhost1.echoinggreen.net
+                    icon: si:vmware
+                    description: ore-vh1, 10.77.105.111
+                  - title: ESXi 2
+                    url: https://idrac-vhost2.echoinggreen.net
+                    icon: si:vmware
+                    description: ore-vh2, 10.77.105.112
+                  - title: ESXi Standalone
+                    url: https://10.77.105.110
+                    icon: si:vmware
+                    description: ore-mgmt1, 10.77.105.110, no hostname
+                  - title: DC 1
+                    url: https://10.77.101.101
+                    icon: si:windows
+                    description: ore-dc-101-1, domain controller
+                  - title: DC 2
+                    url: https://10.77.101.102
+                    icon: si:windows
+                    description: ore-dc-101-2, domain controller
+                  - title: Windows Media
+                    url: https://wplex.echoinggreen.net
+                    icon: si:windows
+                    description: ore-mm-110-1, 10.77.110.241
+                  - title: Backup 1
+                    url: https://10.77.101.147
+                    icon: si:windows
+                    description: ore-backup1, 10.77.101.147
+                  - title: Backup 2
+                    url: https://10.77.101.148
+                    icon: si:windows
+                    description: ore-backup2, 10.77.101.148
+                  - title: Fileserver
+                    url: https://10.77.101.15
+                    icon: si:windows
+                    description: ore-fs1, 10.77.101.15
+                  - title: Control Node
+                    url: https://10.77.104.50
+                    icon: di:console
+                    description: ore-claw1, Hermes control node
+                  - title: Ansible Node
+                    url: https://10.77.104.147
+                    icon: di:console
+                    description: ore-peachpi1, Ansible runner
+                  - title: Pi-hole 3 (rpi5-1)
+                    url: https://10.77.101.24
+                    icon: simple-icons:raspberrypi
+                    description: ore-rpi5-1, native Pi-hole
+                  - title: Pi-hole 4 (rpi5-2)
+                    url: https://10.77.104.145
+                    icon: simple-icons:raspberrypi
+                    description: ore-rpi5-2
+                  - title: Pi-hole 5 (rpi5-3)
+                    url: https://10.77.104.146
+                    icon: simple-icons:raspberrypi
+                    description: ore-rpi5-3
+                  - title: qBittorrent Node
+                    url: https://10.77.110.111
+                    icon: simple-icons:docker
+                    description: ore-qbit1
+                  - title: Workstation (rog)
+                    url: https://10.77.100.100
+                    icon: di:desktop-classic
+                    description: ore-rog1
+                  - title: Workstation (mbp)
+                    url: https://10.77.100.145
+                    icon: di:apple
+                    description: ore-mbp1
+              - title: Retired Names
+                description: >-
+                  Names that still resolve but have no live vhost. Kept here
+                  so the inventory is complete rather than silently short.
+                links:
+                  - title: Accounts
+                    url: https://accounts.echoinggreen.net
+                    icon: di:key
+                    description: vhost deleted, upstream 110-50:5690
+                  - title: Wizarr
+                    url: https://wizarr.echoinggreen.net
+                    icon: di:key
+                    description: vhost deleted, upstream 110-50:5690
