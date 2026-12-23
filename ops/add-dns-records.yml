@@ -15,6 +15,7 @@
     dns_zone: echoinggreen.net
     dns_records:
       - { name: "glance", target: "lproxy.echoinggreen.net" }
+      - { name: "mcplan", target: "lproxy.echoinggreen.net" }
   tasks:
     - name: "Check for existing records before creating"
       ansible.windows.win_shell: |

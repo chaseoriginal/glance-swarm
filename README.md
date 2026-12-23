@@ -21,32 +21,105 @@ the service link directory.
 
 Glance renders `config/glance.yml` into two pages:
 
-- **Fleet** - one `monitor` widget per category (Media, Books, Servarr,
-  Downloads, Infrastructure, Monitoring, Home & Network), laid out two
-  across, plus a clock and a `releases` widget showing new upstream
-  versions.
-- **Links** - the fleet service directory, split across two columns.
+- **Fleet** - nine `monitor` widgets (Media, Books & Music, Servarr,
+  Downloads, Infrastructure, Monitoring, Home & Network, Virtualization &
+  Backup, Docker Hosts), laid out two across, plus a clock and a
+  `releases` widget showing new upstream versions. **106 tiles.**
+- **Links** - the fleet service directory. **150 bookmarks in 15 groups.**
 
-**The Links page mirrors the local Nginx Proxy Manager.** Every hostname
-the local NPM serves has a bookmark there, so the dashboard's link list and
-the proxy's vhost list stay in step. Reconciled 2026-12-05 against the
-`proxy_host` table on `ore-dock-110-1`: **102 rows, 104 hostnames** (two
-rows carry an apex + `www` pair), of which 2 rows are soft-deleted and
-excluded. All 104 have a matching bookmark, plus the two Atlassian links
-(`collc.atlassian.net`), which are not NPM-served.
+## Coverage: everything in the fleet is accounted for
 
-**A name whose upstream does not answer is still bookmarked, with a
+Reconciled 2026-12-23 against the live estate - the local NPM
+`proxy_host` table on `ore-dock-110-1` (**105 rows, 110 hostnames** after
+the `mcplan` addition, of which 2 rows are soft-deleted and excluded), the
+Swarm and standalone container inventory on all 22 Docker hosts, the
+`fleet.yaml` host list, and the Ansible inventory.
+
+The reconciliation covers three classes of thing, because a link list built
+only from the proxy's vhost table misses two of them:
+
+1. **Every hostname the local NPM serves** has a bookmark.
+2. **Every service with NO hostname** - it is reachable only by IP, so no
+   vhost exists and a vhost-driven sweep cannot find it. These are listed
+   under their own group with the host:port in the description: Beets,
+   LazyLibrarian, Cacti, phpMyAdmin, OpenVPN-AS, Watchstate, SLSKD,
+   MPG x2, Airsonic Advanced, Subsonic, cAdvisor, Immich RC.
+3. **Every non-Docker host** - the workstation and control-node tier
+   (`ore-claw1`, `ore-peachpi1`, the rpi5s), the Windows tier (the two
+   DCs, `ore-mm-110-1`, the backup VMs, `ore-fs1`), the ESXi hosts, and
+   the appliances (`ore-ha1`, `ore-udm1`, TrueNAS, VCSA). These are
+   invisible to any Docker-only fleet sweep, so the **Non-Docker Hosts**
+   group lists them explicitly.
+
+**A name whose upstream does not answer is still listed, with a
 description saying so.** The upstream is checked from a client VLAN in
 `10.77.0.0/16` before the description is written, so the list stays honest
-instead of quietly dropping a vhost. At the 2026-12-05 reconciliation these
-were `del-hole2`, `del-ph1`, `core10g`, `wvpn`, `ovpn`, `rdconsole`, the
-`chase4.us` / `chaseoriginal.com` / `echoinggreen.net` / `echoinggreen.info`
-sites, and `azbackup` and `tns1` (disabled in NPM).
+instead of quietly dropping a vhost. The **Retired Names** group keeps
+`accounts` and `wizarr` listed rather than silently dropping them, so the
+inventory is complete rather than short.
 
 **Re-reconciling after an NPM change** is a read of the `proxy_host` table
 plus a diff against the bookmark URLs in `config/glance.yml`. Join on
 hostname, not on row id - row ids mean nothing across instances, and one
 row can carry two hostnames.
+
+## Monitor tiles only read OK on HTTP 200
+
+This is the constraint that decides how every tile is written, and it is
+easy to get wrong:
+
+- A tile reads **OK only when the check returns HTTP 200**. Any other code
+  reads as an error. Services that answer `302`/`303`/`401` to a login
+  page therefore carry **`alt-status-codes`** so the tile reads OK:
+  ```yaml
+  - title: Tautulli
+    url: https://tautulli.echoinggreen.net/
+    alt-status-codes: [303]
+  ```
+- **Glance's Go HTTP client ABORTS mid-chain on long redirect chains**
+  (nginx logs `499`, client closed). Prefer a `check-url` that resolves on
+  the FIRST hop. Nextcloud's root path redirects into a SAML round-trip to
+  Microsoft, so its check points at `/status.php`. Calibre-Web's root
+  redirects `/ -> /admin/dbconfig -> /login`, so its check points at
+  `/login`.
+- **Two tiles need `allow-insecure: true`** - Subsonic
+  (`10.77.110.50:8443`) and OpenVPN-AS (`10.77.110.100:9443`) present
+  certificates that do not match the address they are reached by.
+- **iDRAC answers `400`** on its root path; that is the healthy answer for
+  those appliances, so they carry `alt-status-codes: [400, 404]`.
+
+**Verify a check from INSIDE the container** - that is the vantage the
+monitors use, and it differs from a probe run on a host:
+
+```bash
+docker exec <container> wget -q -S --timeout=20 -O /dev/null <check-url>
+```
+
+The Glance image has **no curl** - only busybox `wget`. `wget` follows
+redirects the way the Go client does, so the LAST `HTTP/` status line is
+the one that matters.
+
+All 106 tiles were verified this way on 2026-12-23 and all read OK.
+
+## Two vhost defects found during the reconciliation
+
+- **`media.echoinggreen.net` forwards to `10.77.110.60:4533`, which is
+  Navidrome, not Subsonic.** Both the Fleet tile and the Links bookmark
+  were labelled "Subsonic" and pointed at the wrong application. Subsonic
+  itself runs on `110-5:8443` and has no hostname of its own.
+- **The `ovpn.echoinggreen.net` vhost points at `10.77.110.225:943`,
+  which is dead.** The live OpenVPN-AS console is `110-10:9443`, so the
+  vhost answers `502` for every request. The tile and bookmark point at
+  the live console; the vhost itself is still wrong and is tracked
+  separately.
+
+## Known upstream-offline names
+
+These have no working upstream and are listed with that description rather
+than given a tile: `ovpn` (vhost misrouted), `rdconsole`, `core10g`,
+`wvpn`, `azbackup` (disabled in NPM), `tns1` (disabled in NPM),
+`accounts` / `wizarr` (vhosts deleted), and the `chase4.us` /
+`chaseoriginal.com` / `echoinggreen.net` / `echoinggreen.info` sites.
 
 **The `monitor` widget is the only source of fleet-wide status.** Glance has
 no swarm mode: the `docker-containers` widget calls the Docker API
