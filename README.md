@@ -375,3 +375,87 @@ answers 200 on the first hop:
 
 The click-through `url` is unchanged. Use `check-url` for any service
 whose root redirects into a login page.
+
+
+## Link annotations removed from the dashboard
+
+On 2026-12-24 the per-link subtitles were removed from the Glance
+Links page so every link renders like the Portainer group (icon,
+title, arrow - no subtitle). The detail they carried is recorded
+here instead of on the dashboard.
+
+| Group | Link | Annotation |
+|---|---|---|
+| Media | Tautulli | Tautulli, 110-1:83 |
+| Media | Tautulli (L) | Tautulli, 110-1:8182 |
+| Media | Tautulli (W) | Tautulli, 110-6:82 |
+| Media | Navidrome | Navidrome, 110-6:4533 |
+| Media | Subsonic | No hostname, 110-5:8443 |
+| Media | Airsonic Advanced | No hostname, 110-6:4040 |
+| Books & Music | Beets | No hostname, 110-1:8337 |
+| Books & Music | LazyLibrarian | No hostname, 110-1:5299 |
+| Servarr | Radarr 4K | 4K instance, 110-80 |
+| Servarr | Radarr SP | Standard instance for special editions, 110-60 |
+| Servarr | Radarr 4K SP | 4K instance for special editions, 110-60 |
+| Servarr | Sonarr 4K | 4K instance, 110-80 |
+| Servarr | MPG | Media Preview Generator, no hostname, 110-5 |
+| Servarr | MPG 2 | Media Preview Generator, no hostname, 110-6 |
+| Downloads | SABnzbd 4K | 4K instance, 110-80 |
+| Downloads | SLSKD | No hostname, 110-6:5030 |
+| Downloads | Watchstate | No hostname, 110-4:8081 |
+| Apps & Tools | Cacti | No hostname, 101-1:81 |
+| Apps & Tools | phpMyAdmin | No hostname, 110-10:8001 |
+| Apps & Tools | OpenVPN-AS | OpenVPN-AS console, 110-10:8443 (vhost fixed 2026-12-23) |
+| Apps & Tools | RustDesk Console | upstream offline |
+| Apps & Tools | Certs Host | IIS host |
+| Games | MC Plan | Player analytics, 111-1:8804 |
+| Games | Minecraft Server (Geyser) | Status JSON - connect mc.echoinggreen.net Java 25565 / Bedrock 19132 |
+| Games | Minecraft (charlescraft) | Game port, no web UI - connect 110-10:25565 |
+| Web Sites | Chase4 | upstream offline |
+| Web Sites | Chase4 (www) | upstream offline |
+| Web Sites | Chase Original | upstream offline |
+| Web Sites | Chase Original (www) | upstream offline |
+| Web Sites | Echoinggreen | upstream offline |
+| Web Sites | Echoinggreen (www) | upstream offline |
+| Web Sites | Echoinggreen Info | upstream offline |
+| Web Sites | Echoinggreen Info (www) | upstream offline |
+| Management | NGINX Proxy Manager (Azure) | Azure instance admin UI |
+| Management | NGINX Proxy Manager (local) | Local instance admin UI |
+| Monitoring | Notifiarr (local) | Local instance, 110-1 |
+| Monitoring | Immich RC | No hostname, 101-11:2284 |
+| Monitoring | cAdvisor | No hostname, 110-7:8080 |
+| Network | Pi-hole 1 | Pi-hole admin |
+| Network | Pi-hole 2 | Pi-hole admin |
+| Network | Pi-hole 3 | Pi-hole admin |
+| Network | Pi-hole 1 (Delavan) | Remote site, 10.77.50.5 |
+| Network | Pi-hole 2 (Delavan) | Remote site, 10.77.50.4 |
+| Network | Pi-hole 1 (old) | Remote site alias |
+| Network | OpenVPN | OpenVPN-AS console - vhost repointed 2026-12-23 |
+| Network | WireGuard VPN | upstream offline |
+| Network | Core 10G | upstream offline |
+| Virtualization & Backup | vCenter | vCenter web UI |
+| Virtualization & Backup | TrueNAS (tns1) | disabled in NPM |
+| Virtualization & Backup | Azure Backup | disabled in NPM |
+| Non-Docker Hosts | Home Assistant (ore-ha1) | ore-ha1, 10.77.102.6 |
+| Non-Docker Hosts | UniFi Dream Machine (ore-udm1) | ore-udm1, 10.77.104.1 |
+| Non-Docker Hosts | vCenter (ore-vc1) | ore-vc1, 10.77.101.3 |
+| Non-Docker Hosts | TrueNAS Scale (10.77.105.100) | 10.77.105.100 |
+| Non-Docker Hosts | ESXi 1 | ore-vh1, 10.77.105.111 |
+| Non-Docker Hosts | ESXi 2 | ore-vh2, 10.77.105.112 |
+| Non-Docker Hosts | ESXi Standalone | ore-mgmt1, 10.77.105.110, no hostname |
+| Non-Docker Hosts | DC 1 | ore-dc-101-1, domain controller |
+| Non-Docker Hosts | DC 2 | ore-dc-101-2, domain controller |
+| Non-Docker Hosts | Windows Media | ore-mm-110-1, 10.77.110.241 |
+| Non-Docker Hosts | Backup 1 | ore-backup1, 10.77.101.147 |
+| Non-Docker Hosts | Backup 2 | ore-backup2, 10.77.101.148 |
+| Non-Docker Hosts | Fileserver | ore-fs1, 10.77.101.15 |
+| Non-Docker Hosts | Control Node | ore-claw1, Hermes control node |
+| Non-Docker Hosts | Ansible Node | ore-peachpi1, Ansible runner |
+| Non-Docker Hosts | Pi-hole 3 (rpi5-1) | ore-rpi5-1, native Pi-hole |
+| Non-Docker Hosts | Pi-hole 4 (rpi5-2) | ore-rpi5-2 |
+| Non-Docker Hosts | Pi-hole 5 (rpi5-3) | ore-rpi5-3 |
+| Non-Docker Hosts | qBittorrent Node | ore-qbit1 |
+| Non-Docker Hosts | Workstation (rog) | ore-rog1 |
+| Non-Docker Hosts | Workstation (mbp) | ore-mbp1 |
+| Retired Names | Accounts | vhost deleted, upstream 110-50:5690 |
+| Retired Names | Wizarr | vhost deleted, upstream 110-50:5690 |
