@@ -467,6 +467,53 @@ pages:
                     timeout: 10s
 
               - type: monitor
+                title: Apex Sites
+                # The four apex domains plus their www variants, all
+                # served by the LAMP stack (Apache on ore-dock-110-10,
+                # published on 10.77.110.100:80 and terminated by NPM).
+                sites:
+                  - title: Chase4
+                    url: https://chase4.us
+                    check-url: https://chase4.us
+                    icon: di:globe
+                    timeout: 10s
+                  - title: Chase4 (www)
+                    url: https://www.chase4.us
+                    check-url: https://www.chase4.us
+                    icon: di:globe
+                    timeout: 10s
+                  - title: Chase Original
+                    url: https://chaseoriginal.com
+                    check-url: https://chaseoriginal.com
+                    icon: di:globe
+                    timeout: 10s
+                  - title: Chase Original (www)
+                    url: https://www.chaseoriginal.com
+                    check-url: https://www.chaseoriginal.com
+                    icon: di:globe
+                    timeout: 10s
+                  - title: Echoinggreen
+                    url: https://echoinggreen.net
+                    check-url: https://echoinggreen.net
+                    icon: di:globe
+                    timeout: 10s
+                  - title: Echoinggreen (www)
+                    url: https://www.echoinggreen.net
+                    check-url: https://www.echoinggreen.net
+                    icon: di:globe
+                    timeout: 10s
+                  - title: Echoinggreen Info
+                    url: https://echoinggreen.info
+                    check-url: https://echoinggreen.info
+                    icon: di:globe
+                    timeout: 10s
+                  - title: Echoinggreen Info (www)
+                    url: https://www.echoinggreen.info
+                    check-url: https://www.echoinggreen.info
+                    icon: di:globe
+                    timeout: 10s
+
+              - type: monitor
                 title: Games
                 sites:
                   - title: Minecraft Server
