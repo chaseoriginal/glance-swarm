@@ -459,3 +459,15 @@ here instead of on the dashboard.
 | Non-Docker Hosts | Workstation (mbp) | ore-mbp1 |
 | Retired Names | Accounts | vhost deleted, upstream 110-50:5690 |
 | Retired Names | Wizarr | vhost deleted, upstream 110-50:5690 |
+
+
+## The bare echoinggreen.info apex
+
+The `Echoinggreen Info` monitor tile was removed on 2026-12-24. The
+`echoinggreen.info` APEX points at the domain controllers internally
+(`10.11.101.6`, `10.77.101.201`, `10.77.101.102`, `10.77.101.101`) - it is
+the AD domain's own zone, and the controllers register themselves at its
+apex. They serve no HTTP for the name, so the tile could only ever read
+red from inside the LAN. `www.echoinggreen.info` is the web-facing name
+and still goes to the proxy (`lproxy.echoinggreen.net` -> `10.77.110.10`);
+it keeps its own tile.

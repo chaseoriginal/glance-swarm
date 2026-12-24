@@ -502,11 +502,6 @@ pages:
                     check-url: https://www.echoinggreen.net
                     icon: di:globe
                     timeout: 10s
-                  - title: Echoinggreen Info
-                    url: https://echoinggreen.info
-                    check-url: https://echoinggreen.info
-                    icon: di:globe
-                    timeout: 10s
                   - title: Echoinggreen Info (www)
                     url: https://www.echoinggreen.info
                     check-url: https://www.echoinggreen.info
