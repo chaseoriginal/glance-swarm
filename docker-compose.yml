@@ -1,6 +1,9 @@
 services:
   glance:
-    image: glanceapp/glance:v0.8.8
+    # Custom build: upstream v0.8.8 plus the upstream OIDC patch
+    # (glanceapp/glance#1018), which is not merged into a release.
+    # Built and pushed by this repo's maintainer; see README.md.
+    image: ghcr.io/chase-benjamin/glance-oidc:v0.8.8-oidc
     # Port published on the node itself (mode: host). The swarm ingress mesh
     # drops IPv4 to IPv6-only listeners, so host mode is the safe form here.
     # The published port is the port Nginx Proxy Manager dials on 110-1.
@@ -16,10 +19,13 @@ services:
       - glance-swarm_config:/app/config
     environment:
       - TZ=America/Chicago
-      # Placeholders expanded by Glance at parse time from these two values.
+      # Placeholders expanded by Glance at parse time from these values.
       # They come from the Portainer stack env, never from this repo.
       - GLANCE_SECRET_KEY=${GLANCE_SECRET_KEY}
       - GLANCE_PASSWORD_HASH=${GLANCE_PASSWORD_HASH}
+      # Authentik OIDC client credentials, also from the stack env.
+      - GLANCE_OIDC_CLIENT_ID=${GLANCE_OIDC_CLIENT_ID}
+      - GLANCE_OIDC_CLIENT_SECRET=${GLANCE_OIDC_CLIENT_SECRET}
     deploy:
       placement:
         constraints:

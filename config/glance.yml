@@ -24,8 +24,19 @@ server:
 auth:
   # base64 of exactly 64 random bytes. Signs the session cookie.
   secret-key: "${GLANCE_SECRET_KEY}"
+  oidc:
+    # Authentik is the identity provider. The issuer path is the
+    # APPLICATION slug, not the provider name.
+    issuer: https://auth.echoinggreen.net/application/o/glance/
+    # Both values arrive via the Portainer stack env, never from this repo.
+    client-id: "${GLANCE_OIDC_CLIENT_ID}"
+    client-secret: "${GLANCE_OIDC_CLIENT_SECRET}"
+    # Pinned explicitly instead of being derived from the request host, so
+    # the redirect URI always matches the one registered with Authentik.
+    redirect-url: https://glance.echoinggreen.net/auth/oidc/callback
   users:
-    # Username for the login form. The PASSWORD is the same one that
+    # Break-glass local login, kept alongside SSO so the dashboard stays
+    # reachable if Authentik is down. The PASSWORD is the same one that
     # unlocks the Homepage dashboard (dash.echoinggreen.net), so one
     # credential covers both dashboards.
     chase:
