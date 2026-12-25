@@ -147,7 +147,7 @@ pages:
                     # which is the Navidrome container. This tile used to be
                     # labelled "Subsonic", which pointed at the wrong app.
                     url: https://media.echoinggreen.net/app/
-                    icon: di:music-circle
+                    icon: mdi:music-circle
                     timeout: 10s
                   - title: Subsonic
                     # Subsonic runs on 110-5:8443 and has NO hostname of
@@ -160,7 +160,7 @@ pages:
                     timeout: 10s
                   - title: Airsonic Adv
                     url: http://10.77.110.60:4040/login
-                    icon: di:music-box
+                    icon: mdi:music-box
                     timeout: 10s
                   - title: Seerr
                     url: https://requests.echoinggreen.net/login
@@ -224,12 +224,12 @@ pages:
                   - title: Beets
                     # No hostname - IP only, on 110-1.
                     url: http://10.77.110.10:8337/
-                    icon: di:album
+                    icon: mdi:album
                     timeout: 10s
                   - title: LazyLibrarian
                     # No hostname - IP only, on 110-1.
                     url: http://10.77.110.10:5299/authors
-                    icon: di:book-open
+                    icon: mdi:book-open
                     timeout: 10s
 
               - type: monitor
@@ -269,7 +269,7 @@ pages:
                     timeout: 10s
                   - title: Lidarr
                     url: https://lidarr.echoinggreen.net/login
-                    icon: si:lidarr
+                    icon: di:lidarr
                     timeout: 10s
                   - title: TDarr
                     url: https://tdarr.echoinggreen.net
@@ -286,12 +286,12 @@ pages:
                   - title: MPG
                     # Media Preview Generator, no hostname - 110-5.
                     url: http://10.77.110.50:8090/login
-                    icon: di:movie
+                    icon: mdi:movie
                     timeout: 10s
                   - title: MPG 2
                     # Media Preview Generator, no hostname - 110-6.
                     url: http://10.77.110.60:8091/login
-                    icon: di:movie
+                    icon: mdi:movie
                     timeout: 10s
 
               - type: monitor
@@ -316,12 +316,12 @@ pages:
                   - title: SLSKD
                     # No hostname - IP only, on 110-6.
                     url: http://10.77.110.60:5030/
-                    icon: di:download-network
+                    icon: mdi:download-network
                     timeout: 10s
                   - title: Watchstate
                     # No hostname - IP only, on 110-4.
                     url: http://10.77.110.40:8081/
-                    icon: di:eye
+                    icon: mdi:eye
                     timeout: 10s
 
               - type: monitor
@@ -360,12 +360,12 @@ pages:
                     # No hostname - IP only, on 101-1.
                     url: http://10.77.101.10:81/cacti/
                     alt-status-codes: [301, 302]
-                    icon: di:chart-line
+                    icon: mdi:chart-line
                     timeout: 10s
                   - title: phpMyAdmin
                     # No hostname - IP only, on 110-10.
                     url: http://10.77.110.100:8001/
-                    icon: di:table
+                    icon: mdi:table
                     timeout: 10s
                   - title: OpenVPN-AS
                     # The ovpn.echoinggreen.net vhost was repointed at the live
@@ -376,7 +376,7 @@ pages:
                     url: https://ovpn.echoinggreen.net/
                     check-url: https://ovpn.echoinggreen.net/
                     alt-status-codes: [302, 403]
-                    icon: simple-icons:openvpn
+                    icon: si:openvpn
                     timeout: 10s
                   - title: MC Plan
                     # Minecraft player analytics for ore-dock-111-1.
@@ -428,7 +428,7 @@ pages:
                   - title: cAdvisor
                     # No hostname - IP only, on 110-7.
                     url: http://10.77.110.70:8080/containers/
-                    icon: di:monitor-dashboard
+                    icon: mdi:monitor-dashboard
                     timeout: 10s
 
               - type: monitor
@@ -718,13 +718,13 @@ pages:
                     icon: di:tautulli
                   - title: Navidrome
                     url: https://media.echoinggreen.net
-                    icon: di:music-circle
+                    icon: mdi:music-circle
                   - title: Subsonic
                     url: https://10.77.110.50:8443/login.view
                     icon: di:music
                   - title: Airsonic Advanced
                     url: http://10.77.110.60:4040/login
-                    icon: di:music-box
+                    icon: mdi:music-box
                   - title: Seerr
                     url: https://requests.echoinggreen.net
                     icon: di:overseerr
@@ -759,10 +759,10 @@ pages:
                     icon: di:readarr
                   - title: Beets
                     url: http://10.77.110.10:8337/
-                    icon: di:album
+                    icon: mdi:album
                   - title: LazyLibrarian
                     url: http://10.77.110.10:5299/authors
-                    icon: di:book-open
+                    icon: mdi:book-open
               - title: Servarr
                 links:
                   - title: Radarr
@@ -791,7 +791,7 @@ pages:
                     icon: di:bazarr
                   - title: Lidarr
                     url: https://lidarr.echoinggreen.net
-                    icon: si:lidarr
+                    icon: di:lidarr
                   - title: TDarr
                     url: https://tdarr.echoinggreen.net
                     icon: di:tdarr
@@ -803,10 +803,10 @@ pages:
                     icon: si:radarr
                   - title: MPG
                     url: http://10.77.110.50:8090/login
-                    icon: di:movie
+                    icon: mdi:movie
                   - title: MPG 2
                     url: http://10.77.110.60:8091/login
-                    icon: di:movie
+                    icon: mdi:movie
               - title: Downloads
                 links:
                   - title: SABnzbd
@@ -823,10 +823,10 @@ pages:
                     icon: di:handbrake
                   - title: SLSKD
                     url: http://10.77.110.60:5030/
-                    icon: di:download-network
+                    icon: mdi:download-network
                   - title: Watchstate
                     url: http://10.77.110.40:8081/
-                    icon: di:eye
+                    icon: mdi:eye
                   - title: Tracearr
                     url: https://tracearr.echoinggreen.net
                     icon: di:tracearr
@@ -848,13 +848,13 @@ pages:
                     icon: di:dockwatch.png
                   - title: Cacti
                     url: http://10.77.101.10:81/cacti/
-                    icon: di:chart-line
+                    icon: mdi:chart-line
                   - title: phpMyAdmin
                     url: http://10.77.110.100:8001/
-                    icon: di:table
+                    icon: mdi:table
                   - title: OpenVPN-AS
                     url: https://ovpn.echoinggreen.net
-                    icon: simple-icons:openvpn
+                    icon: si:openvpn
                   - title: RustDesk
                     url: https://rust.echoinggreen.net
                     icon: si:rustdesk
@@ -1030,7 +1030,7 @@ pages:
                     icon: si:immich
                   - title: cAdvisor
                     url: http://10.77.110.70:8080/containers/
-                    icon: di:monitor-dashboard
+                    icon: mdi:monitor-dashboard
               - title: Home
                 links:
                   - title: Home Assistant
@@ -1066,13 +1066,13 @@ pages:
                     icon: si:pihole
                   - title: OpenVPN
                     url: https://ovpn.echoinggreen.net
-                    icon: simple-icons:openvpn
+                    icon: si:openvpn
                   - title: WireGuard VPN
                     url: https://wvpn.echoinggreen.net
-                    icon: di:shield-check
+                    icon: mdi:shield-check
                   - title: Core 10G
                     url: https://core10g.echoinggreen.net
-                    icon: di:router-wireless
+                    icon: mdi:router-wireless
                   - title: iDRAC 1
                     url: https://idrac-vhost1.echoinggreen.net
                     icon: si:dell
@@ -1149,25 +1149,25 @@ pages:
                     icon: si:windows
                   - title: Control Node
                     url: https://10.77.104.50
-                    icon: di:console
+                    icon: mdi:console
                   - title: Ansible Node
                     url: https://10.77.104.147
-                    icon: di:console
+                    icon: mdi:console
                   - title: Pi-hole 3 (rpi5-1)
                     url: https://10.77.101.24
-                    icon: simple-icons:raspberrypi
+                    icon: si:raspberrypi
                   - title: Pi-hole 4 (rpi5-2)
                     url: https://10.77.104.145
-                    icon: simple-icons:raspberrypi
+                    icon: si:raspberrypi
                   - title: Pi-hole 5 (rpi5-3)
                     url: https://10.77.104.146
-                    icon: simple-icons:raspberrypi
+                    icon: si:raspberrypi
                   - title: qBittorrent Node
                     url: https://10.77.110.111
-                    icon: simple-icons:docker
+                    icon: si:docker
                   - title: Workstation (rog)
                     url: https://10.77.100.100
-                    icon: di:desktop-classic
+                    icon: mdi:desktop-classic
                   - title: Workstation (mbp)
                     url: https://10.77.100.145
                     icon: di:apple
@@ -1178,7 +1178,7 @@ pages:
                 links:
                   - title: Accounts
                     url: https://accounts.echoinggreen.net
-                    icon: di:key
+                    icon: mdi:key
                   - title: Wizarr
                     url: https://wizarr.echoinggreen.net
-                    icon: di:key
+                    icon: mdi:key
