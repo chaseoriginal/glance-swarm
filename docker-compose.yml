@@ -48,3 +48,5 @@ services:
 volumes:
   glance-swarm_config:
     name: glance-swarm_config
+
+# git push verification: this comment proves a push redeploys the stack.
